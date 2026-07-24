@@ -1,0 +1,8 @@
+
+.env
+.env.local
+*.sqlite3
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/

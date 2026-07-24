@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RizXPDF Intelligence Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght@100..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body class="auth-loading">
+    <section id="authScreen" class="auth-shell">
+      <article class="auth-card">
+        <div class="auth-brand">
+          <span class="brand-mark">R</span>
+          <div>
+            <strong>RizXPDF</strong>
+            <small>Secure portal access</small>
+          </div>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Authentication">
+          <button class="auth-tab active" type="button" data-auth-panel="loginPanel">Login</button>
+          <button class="auth-tab" type="button" data-auth-panel="registerPanel">Register</button>
+          <button class="auth-tab" type="button" data-auth-panel="resetPanel">Forgot</button>
+        </div>
+
+        <form id="loginPanel" class="auth-panel active">
+          <label class="field"><span>Email</span><input id="loginEmail" type="email" autocomplete="email" required /></label>
+          <label class="field"><span>Password</span><input id="loginPassword" type="password" autocomplete="current-password" required /></label>
+          <button id="loginButton" class="primary wide icon-label" type="submit"><span class="material-symbols-outlined" aria-hidden="true">login</span>Login</button>
+          <p class="auth-note">Only approved accounts can access the console.</p>
+        </form>
+
+        <form id="registerPanel" class="auth-panel">
+          <label class="field"><span>Full name</span><input id="registerName" type="text" autocomplete="name" required /></label>
+          <label class="field"><span>Email</span><input id="registerEmail" type="email" autocomplete="email" required /></label>
+          <label class="field"><span>Company</span><input id="registerCompany" type="text" autocomplete="organization" required /></label>
+          <label class="field"><span>Purpose</span><textarea id="registerPurpose" rows="3" required placeholder="Tell the admin why you need portal access"></textarea></label>
+          <label class="field"><span>Password</span><input id="registerPassword" type="password" autocomplete="new-password" minlength="10" required /></label>
+          <button id="registerButton" class="primary wide icon-label" type="submit"><span class="material-symbols-outlined" aria-hidden="true">person_add</span>Request Access</button>
+          <p class="auth-note">Your account lands in the admin approval queue before login is enabled.</p>
+        </form>
+
+        <form id="resetPanel" class="auth-panel">
+          <label class="field"><span>Email</span><input id="forgotEmail" type="email" autocomplete="email" required /></label>
+          <button id="forgotButton" class="secondary wide icon-label" type="submit"><span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>Create Reset Token</button>
+          <label class="field"><span>Reset token</span><input id="resetToken" type="text" autocomplete="off" /></label>
+          <label class="field"><span>New password</span><input id="resetPassword" type="password" autocomplete="new-password" minlength="10" /></label>
+          <button id="resetButton" class="primary wide icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">done</span>Reset Password</button>
+          <p class="auth-note">Until email delivery is connected, the reset token is returned by the API for internal use.</p>
+        </form>
+      </article>
+    </section>
+
+    <aside class="sidebar">
+      <a class="brand" href="#overview" data-view-link="overview" aria-label="RizXPDF overview">
+        <span class="brand-mark">R</span>
+        <span>
+          <strong>RizXPDF</strong>
+          <small><span id="healthDot" class="dot"></span><span id="healthText">Checking API</span></small>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="Primary">
+        <a class="nav-item active" href="#overview" data-view-link="overview"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span><span>Overview</span></a>
+        <a class="nav-item" href="#api-keys" data-view-link="api-keys"><span class="material-symbols-outlined" aria-hidden="true">vpn_key</span><span>API Keys</span></a>
+        <a class="nav-item" href="#playground" data-view-link="playground"><span class="material-symbols-outlined" aria-hidden="true">terminal</span><span>Playground</span></a>
+        <a class="nav-item" href="#analytics" data-view-link="analytics"><span class="material-symbols-outlined" aria-hidden="true">analytics</span><span>Usage Analytics</span></a>
+        <a class="nav-item admin-only hidden" href="#approvals" data-view-link="approvals"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span><span>Approvals</span></a>
+        <a class="nav-item" href="#reference" data-view-link="reference"><span class="material-symbols-outlined" aria-hidden="true">description</span><span>API Reference</span></a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="material-symbols-outlined" aria-hidden="true">shield_lock</span>
+        <strong>Production console</strong>
+        <p>Keys, extraction tests, usage, and docs each live in their own focused workspace.</p>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <div class="searchbox">
+        <input type="search" placeholder="Search keys, requests, or source URLs" aria-label="Search portal" />
+      </div>
+      <div class="topbar-actions">
+        <span id="currentUser" class="user-pill">Signed out</span>
+        <button id="refreshAll" class="ghost icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Refresh</button>
+        <button id="copyEndpoint" class="secondary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Endpoint</button>
+        <button id="logoutButton" class="ghost icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Logout</button>
+        <a class="primary icon-label" href="#playground" data-view-link="playground"><span class="material-symbols-outlined" aria-hidden="true">add</span>New Extraction</a>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section id="overview" class="view active" data-view="overview">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">System Online</p>
+            <h1>PDF Intelligence Hub</h1>
+            <p>Monitor the extraction API, watch key usage, and jump into the exact workflow you need.</p>
+          </div>
+          <div class="status-pill"><span class="pulse"></span>Live Convex-backed API</div>
+        </div>
+
+        <section class="metric-grid summary-grid" aria-label="Usage summary">
+          <article class="metric-card">
+            <span class="metric-icon primary-tone material-symbols-outlined" aria-hidden="true">data_usage</span>
+            <p>Total Calls</p>
+            <strong id="overviewTotalCalls">-</strong>
+            <small>Across all API keys</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon success-tone material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <p>Success Rate</p>
+            <strong id="overviewSuccessRate">-</strong>
+            <small>Based on tracked events</small>
+          </article>
+          <article class="metric-card">
+            <span class="metric-icon secondary-tone material-symbols-outlined" aria-hidden="true">vpn_key</span>
+            <p>Active Keys</p>
+            <strong id="overviewActiveKeys">-</strong>
+            <small id="overviewKeyCount">- keys total</small>
+          </article>
+        </section>
+
+        <section class="overview-layout">
+          <article class="panel limits-card">
+            <div class="panel-title">
+              <div>
+                <p class="section-kicker">Runtime Limits</p>
+                <h2>Service configuration</h2>
+              </div>
+            </div>
+            <div class="metric-grid config-grid">
+              <article class="mini-metric"><span>Database</span><strong>-</strong></article>
+              <article class="mini-metric"><span>Rate Limit</span><strong>-</strong></article>
+              <article class="mini-metric"><span>PDF Limit</span><strong>-</strong></article>
+              <article class="mini-metric"><span>Timeout</span><strong>-</strong></article>
+              <article class="mini-metric"><span>OCR</span><strong>-</strong></article>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section id="api-keys" class="view" data-view="api-keys">
+        <div class="view-header compact">
+          <div>
+            <p class="eyebrow">Credentials</p>
+            <h1>Secret API Keys</h1>
+            <p>Create secure keys and control access to the extraction endpoint.</p>
+          </div>
+          <span class="chip">Full key shown once</span>
+        </div>
+
+        <section class="api-key-layout">
+          <article class="panel key-composer">
+            <div class="panel-title">
+              <div>
+                <p class="section-kicker">API Key Generator</p>
+                <h2>Create a secure key</h2>
+              </div>
+            </div>
+            <label class="field">
+              <span>Key name</span>
+              <input id="keyName" type="text" placeholder="Enter key name" autocomplete="off" />
+            </label>
+            <div class="notice">
+              <span class="material-symbols-outlined" aria-hidden="true">info</span>
+              <p>The secret is generated with strong randomness and only its SHA-256 hash is stored in Convex.</p>
+            </div>
+            <button id="createKey" class="primary wide icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">key</span>Generate Secure API Key</button>
+          </article>
+
+          <article class="panel table-panel key-table-panel">
+            <div class="panel-title">
+              <div>
+                <p class="section-kicker">Registry</p>
+                <h2>Key inventory</h2>
+              </div>
+              <span>Usage counters update after extraction jobs.</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Key Name</th>
+                    <th>Secret Prefix</th>
+                    <th>Total</th>
+                    <th>OK</th>
+                    <th>Failed</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Last Used</th>
+                    <th class="right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="keysTable">
+                  <tr><td colspan="9">Loading keys...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section id="playground" class="view" data-view="playground">
+        <div class="view-header compact">
+          <div>
+            <p class="eyebrow">Extraction Playground</p>
+            <h1>Run a live PDF job</h1>
+            <p>Use an API key, paste a PDF URL, and inspect the async job output.</p>
+          </div>
+          <span class="chip live">Async jobs</span>
+        </div>
+
+        <section class="playground-layout">
+          <article class="panel playground-panel">
+            <label class="field">
+              <span>API key</span>
+              <span class="input-with-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">password</span>
+                <input id="activeApiKey" type="password" placeholder="rxpdf_..." autocomplete="off" />
+              </span>
+            </label>
+            <label class="field">
+              <span>PDF URL</span>
+              <span class="input-with-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">link</span>
+                <input id="pdfUrl" type="url" value="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" />
+              </span>
+            </label>
+            <div class="toggle-grid">
+              <label><input id="includeImages" type="checkbox" checked /><span>Images</span></label>
+              <label><input id="includeOcr" type="checkbox" /><span>OCR</span></label>
+              <label><input id="includePageText" type="checkbox" checked /><span>Page text</span></label>
+            </div>
+            <label class="field">
+              <span>OCR speed mode</span>
+              <span class="select-with-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">speed</span>
+                <select id="ocrMode">
+                  <option value="fast">Fast - lower DPI, quickest scanned PDFs</option>
+                  <option value="balanced" selected>Balanced - good quality and speed</option>
+                  <option value="quality">Quality - higher DPI, slower OCR</option>
+                </select>
+              </span>
+            </label>
+            <label class="field">
+              <span>OCR engine</span>
+              <span class="select-with-icon">
+                <span class="material-symbols-outlined" aria-hidden="true">memory</span>
+                <select id="ocrEngine">
+                  <option value="auto" selected>Auto - fastest installed engine</option>
+                  <option value="rapidocr_onnxruntime">RapidOCR ONNXRuntime</option>
+                  <option value="rapidocr">RapidOCR</option>
+                  <option value="paddleocr">PaddleOCR</option>
+                  <option value="easyocr">EasyOCR</option>
+                  <option value="pytesseract">pytesseract</option>
+                  <option value="pymupdf_tesseract">PyMuPDF Tesseract OCR</option>
+                </select>
+              </span>
+            </label>
+            <div class="actions">
+              <button id="runExtract" class="primary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Run Extraction</button>
+              <button id="copyCurl" class="secondary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy cURL</button>
+            </div>
+          </article>
+
+          <article class="panel response-panel">
+            <div class="panel-title inverse">
+              <div>
+                <p class="section-kicker">Response</p>
+                <h2>Latest JSON</h2>
+              </div>
+              <span>Job state and extracted data</span>
+            </div>
+            <pre id="outputBox" class="codebox output">{}</pre>
+          </article>
+        </section>
+      </section>
+
+      <section id="analytics" class="view" data-view="analytics">
+        <div class="view-header compact">
+          <div>
+            <p class="eyebrow">Usage Analytics</p>
+            <h1>Live activity</h1>
+            <p>Review recent extraction events, source URLs, pages, images, and extracted character counts.</p>
+          </div>
+          <span class="chip live"><span class="pulse"></span>Live</span>
+        </div>
+
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Key</th>
+                  <th>Result</th>
+                  <th>Pages</th>
+                  <th>Images</th>
+                  <th>Chars</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="usageTable">
+                <tr><td colspan="7">Loading usage...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="approvals" class="view" data-view="approvals">
+        <div class="view-header compact">
+          <div>
+            <p class="eyebrow">Access Control</p>
+            <h1>User approvals</h1>
+            <p>Approve registered users before they can enter the RizXPDF console.</p>
+          </div>
+          <button id="refreshApprovals" class="secondary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Refresh</button>
+        </div>
+
+        <article class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Company</th>
+                  <th>Status</th>
+                  <th>Purpose</th>
+                  <th class="right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="approvalsTable">
+                <tr><td colspan="6">Loading approvals...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="reference" class="view" data-view="reference">
+        <div class="view-header compact">
+          <div>
+            <p class="eyebrow">API Reference</p>
+            <h1>Integration quick start</h1>
+            <p>Copy the request format and point your client at the authenticated extraction endpoint.</p>
+          </div>
+          <button id="copyReferenceEndpoint" class="secondary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy Endpoint</button>
+        </div>
+
+        <section class="reference-layout">
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="section-kicker">Request</p>
+                <h2>cURL example</h2>
+              </div>
+              <span>Generated from the Playground inputs.</span>
+            </div>
+            <pre id="curlBox" class="codebox"></pre>
+          </article>
+
+          <article class="panel reference-card">
+            <div class="panel-title">
+              <div>
+                <p class="section-kicker">Endpoint</p>
+                <h2>/v1/extract</h2>
+              </div>
+            </div>
+            <dl class="endpoint-list">
+              <div><dt>Method</dt><dd>POST</dd></div>
+              <div><dt>Auth header</dt><dd><code>X-API-Key</code></dd></div>
+              <div><dt>Body</dt><dd><code>url</code>, <code>include_images</code>, <code>include_ocr</code>, <code>include_page_text</code>, <code>ocr_mode</code>, <code>ocr_engine</code></dd></div>
+              <div><dt>Async endpoint</dt><dd><code>/v1/extract-jobs</code></dd></div>
+            </dl>
+          </article>
+        </section>
+      </section>
+
+      <div id="configMetrics" class="hidden-metrics" aria-hidden="true">
+        <strong>-</strong><strong>-</strong><strong>-</strong><strong>-</strong><strong>-</strong>
+      </div>
+    </main>
+
+    <div id="newKeyBox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newKeyTitle">
+      <section class="modal-card">
+        <div class="panel-title">
+          <div>
+            <p class="section-kicker">Secret Generated</p>
+            <h2 id="newKeyTitle">Copy your API key</h2>
+          </div>
+        </div>
+        <p class="modal-copy">This key is shown once. After you copy or close this window, RizXPDF hides it and stores only the hash.</p>
+        <code id="newKeyValue" class="secret-value"></code>
+        <div class="actions">
+          <button id="copyNewKey" class="primary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy Key</button>
+          <button id="useNewKey" class="secondary icon-label" type="button"><span class="material-symbols-outlined" aria-hidden="true">bolt</span>Use in Playground</button>
+          <button id="closeNewKey" class="ghost" type="button">Done</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <script src="/static/dashboard.js"></script>
+  </body>
+</html>

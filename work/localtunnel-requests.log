@@ -1,0 +1,15 @@
+2026-07-24T07:36:28.363Z GET /dashboard
+2026-07-24T07:36:28.863Z GET /health
+2026-07-24T07:36:56.573Z GET /
+2026-07-24T07:36:57.053Z GET /dashboard
+2026-07-24T07:36:57.568Z GET /static/styles.css
+2026-07-24T07:36:57.833Z GET /static/dashboard.js
+2026-07-24T07:36:58.385Z GET /auth/session
+2026-07-24T07:36:59.071Z GET /favicon.ico
+2026-07-24T07:37:37.733Z POST /auth/login
+2026-07-24T07:37:40.138Z GET /health
+2026-07-24T07:37:40.615Z GET /console/config
+2026-07-24T07:37:40.873Z GET /console/api-keys
+2026-07-24T07:37:44.105Z GET /console/approvals
+2026-07-24T07:37:54.438Z GET /console/approvals
+2026-07-24T07:37:55.342Z GET /console/usage

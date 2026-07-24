@@ -1,0 +1,23 @@
+{
+  "name": "rizxpdf",
+  "version": "1.0.0",
+  "description": "RizXPDF is a private Python API service for authenticated PDF extraction. You send it a PDF URL, and it downloads the PDF, extracts embedded text, page text, image metadata, OCR text when an OCR engine is installed, URLs, metadata, and useful stats.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "convex": "^1.42.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2"
+  }
+}
